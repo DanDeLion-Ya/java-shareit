@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import ru.practicum.shareit.booking.BookingRepository;
+import ru.practicum.shareit.comment.CommentRepository;
 import ru.practicum.shareit.item.ItemRepository;
 import ru.practicum.shareit.item.ItemService;
 import ru.practicum.shareit.item.dto.ItemDto;
@@ -24,6 +26,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class ItemRequestServiceTest {
 
     @Autowired
+    private BookingRepository bookingRepository;
+
+    @Autowired
     private ItemRequestRepository itemRequestRepository;
 
     @Autowired
@@ -36,6 +41,9 @@ public class ItemRequestServiceTest {
     private ItemRepository itemRepository;
 
     @Autowired
+    private CommentRepository commentRepository;
+
+    @Autowired
     private UserRepository userRepository;
 
     private User owner;
@@ -43,6 +51,8 @@ public class ItemRequestServiceTest {
 
     @BeforeEach
     void setUp() {
+        commentRepository.deleteAll();
+        bookingRepository.deleteAll();
         itemRepository.deleteAll();
         itemRequestRepository.deleteAll();
         userRepository.deleteAll();

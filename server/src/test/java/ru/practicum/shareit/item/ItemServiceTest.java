@@ -13,6 +13,8 @@ import ru.practicum.shareit.comment.CommentRepository;
 import ru.practicum.shareit.comment.dto.CommentTextDto;
 import ru.practicum.shareit.item.dto.*;
 import ru.practicum.shareit.item.model.Item;
+import ru.practicum.shareit.request.ItemRequestRepository;
+import ru.practicum.shareit.request.model.ItemRequest;
 import ru.practicum.shareit.user.UserRepository;
 import ru.practicum.shareit.user.UserService;
 import ru.practicum.shareit.user.model.User;
@@ -33,6 +35,9 @@ public class ItemServiceTest {
     private ItemRepository itemRepository;
 
     @Autowired
+    private ItemRequestRepository itemRequestRepository;
+
+    @Autowired
     private CommentRepository commentRepository;
 
     @Autowired
@@ -51,6 +56,7 @@ public class ItemServiceTest {
         commentRepository.deleteAll();
         bookingRepository.deleteAll();
         itemRepository.deleteAll();
+        itemRequestRepository.deleteAll();
         userRepository.deleteAll();
 
         User user = User.builder()

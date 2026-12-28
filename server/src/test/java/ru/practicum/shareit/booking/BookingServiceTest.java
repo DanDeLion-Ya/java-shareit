@@ -14,6 +14,7 @@ import ru.practicum.shareit.item.ItemRepository;
 import ru.practicum.shareit.item.ItemService;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.model.Item;
+import ru.practicum.shareit.request.ItemRequestRepository;
 import ru.practicum.shareit.user.UserRepository;
 import ru.practicum.shareit.user.model.User;
 
@@ -37,6 +38,9 @@ public class BookingServiceTest {
     private ItemRepository itemRepository;
 
     @Autowired
+    private ItemRequestRepository itemRequestRepository;
+
+    @Autowired
     private CommentRepository commentRepository;
 
     @Autowired
@@ -54,6 +58,7 @@ public class BookingServiceTest {
         commentRepository.deleteAll();
         bookingRepository.deleteAll();
         itemRepository.deleteAll();
+        itemRequestRepository.deleteAll();
         userRepository.deleteAll();
 
         owner = userRepository.save(User.builder()
