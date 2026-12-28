@@ -53,7 +53,7 @@ public class UserServiceImpl implements UserService {
 
         if (updateDto.getEmail() != null) {
             userRepository.findByEmail(updateDto.getEmail())
-                    .filter(u -> u.getId() != userId)
+                    .filter(u -> !u.getId().equals(userId))
                     .ifPresent(u -> {
                         log.warn("Данный адрес эл.почты уже используется");
                         throw new ConflictException("Пользователь с таким email уже зарегистрирован");
