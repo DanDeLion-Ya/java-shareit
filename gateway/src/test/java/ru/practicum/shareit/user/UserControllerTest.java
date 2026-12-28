@@ -72,7 +72,7 @@ public class UserControllerTest {
     void testSaveNewUserInvalidEmail() throws Exception {
         mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Яша\", \"email\":\"yasha@mail.ru\"}"))
+                        .content("{\"name\":\"Яша\", \"email\":\"noEmail\"}"))
                 .andExpect(status().isBadRequest());
     }
 
