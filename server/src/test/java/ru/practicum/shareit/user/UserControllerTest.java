@@ -90,12 +90,7 @@ public class UserControllerTest {
 
         mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "Яша",
-                                  "email": "yasha@mail.ru"
-                                }
-                                """))
+                        .content("{\"name\":\"Яша\",\"email\":\"yasha@mail.ru\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Яша"));
@@ -115,12 +110,7 @@ public class UserControllerTest {
 
         mockMvc.perform(patch("/users/1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "BigЯша",
-                                  "email": "bigyasha@mail.ru"
-                                }
-                                """))
+                        .content("{\"name\":\"BigЯша\",\"email\":\"bigyasha@mail.ru\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("BigЯша"))
                 .andExpect(jsonPath("$.email").value("bigyasha@mail.ru"));
