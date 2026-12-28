@@ -62,10 +62,12 @@ public class UserControllerTest {
 
         mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""{
+                        .content("""
+                                {
                                   "name": "Яша",
                                   "email": "yasha@mail.ru"
-                                }"""))
+                                }
+                                """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Яша"))
                 .andExpect(jsonPath("$.email").value("yasha@mail.ru"));
@@ -75,10 +77,12 @@ public class UserControllerTest {
     void testSaveNewUserInvalidEmail() throws Exception {
         mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""{
+                        .content("""
+                                {
                                   "name": "Яша",
                                   "email": "noEmail"
-                                }"""))
+                                }
+                                """))
                 .andExpect(status().isBadRequest());
     }
 
@@ -92,10 +96,12 @@ public class UserControllerTest {
 
         mockMvc.perform(patch("/users/1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""{
+                        .content("""
+                                {
                                   "name": "BigЯша",
                                   "email": "big@mail.ru"
-                                }"""))
+                                }
+                                """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("BigЯша"));
     }

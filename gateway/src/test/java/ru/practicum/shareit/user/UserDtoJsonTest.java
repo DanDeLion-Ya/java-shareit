@@ -16,10 +16,12 @@ public class UserDtoJsonTest {
 
     @Test
     void testDeserialize() throws Exception {
-        String content = """{
+        String content = """
+                {
                   "name": "Яша",
                   "email": "yasha@mail.ru"
-                }""";
+                }
+                """;
 
         UserDto userDto = json.parseObject(content);
 

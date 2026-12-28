@@ -43,9 +43,11 @@ public class ItemRequestControllerTest {
         mockMvc.perform(post("/requests")
                         .header("X-Sharer-User-Id", "1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""{
+                        .content("""
+                                {
                                   "description": "Нужна СУПЕРДРЕЛЬ"
-                                }"""))
+                                }
+                                """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.description").value("Нужна СУПЕРДРЕЛЬ"));
@@ -56,9 +58,11 @@ public class ItemRequestControllerTest {
         mockMvc.perform(post("/requests")
                         .header("X-Sharer-User-Id", "1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""{
+                        .content("""
+                                {
                                   "description": ""
-                                }"""))
+                                }
+                                """))
                 .andExpect(status().isBadRequest());
     }
 

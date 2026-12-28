@@ -18,7 +18,8 @@ public class BookingCreateDtoJsonTest {
 
     @Test
     void testDeserialize() throws Exception {
-        String content = """{
+        String content = """
+                {
                   "itemId": 1,
                   "start": "2030-01-01T10:00:00",
                   "end": "2030-01-05T10:00:00"

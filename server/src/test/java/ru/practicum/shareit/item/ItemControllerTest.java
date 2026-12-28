@@ -52,11 +52,13 @@ public class ItemControllerTest {
         mockMvc.perform(post("/items")
                         .header("X-Sharer-User-Id", "1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""{
+                        .content("""
+                                {
                                   "name": "Дрель",
                                   "description": "Инструмент",
                                   "available": true
-                                }"""))
+                                }
+                                """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Дрель"));
@@ -76,9 +78,11 @@ public class ItemControllerTest {
         mockMvc.perform(patch("/items/1")
                         .header("X-Sharer-User-Id", "1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""{
+                        .content("""
+                                {
                                   "name": "ПерфоДрель"
-                                }"""))
+                                }
+                                """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("ПерфоДрель"));
     }
@@ -150,9 +154,11 @@ public class ItemControllerTest {
         mockMvc.perform(post("/items/1/comment")
                         .header("X-Sharer-User-Id", "2")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""{
+                        .content("""
+                                {
                                   "text": "БестОфЗеБест"
-                                }"""))
+                                }
+                                """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.text").value("БестОфЗеБест"))
                 .andExpect(jsonPath("$.authorName").value("Тимон"));
