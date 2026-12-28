@@ -18,13 +18,7 @@ public class BookingCreateDtoJsonTest {
 
     @Test
     void testDeserialize() throws Exception {
-        String content = """
-                {
-                  "itemId": 1,
-                  "start": "2030-01-01T10:00:00",
-                  "end": "2030-01-05T10:00:00"
-                }
-                """;
+        String content = "{\"itemId\":1,\"start\":\"2030-01-01T10:00:00\",\"end\":\"2030-01-05T10:00:00\"}";
 
         BookingCreateDto bookingCreateDto = json.parseObject(content);
 

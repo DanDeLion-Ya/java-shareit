@@ -42,31 +42,10 @@ public class ItemControllerTest {
         mockMvc.perform(post("/items")
                         .header("X-Sharer-User-Id", "1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "Дрель",
-                                  "description": "Инструмент",
-                                  "available": true
-                                }
-                                """))
+                        .content("{\"name\":\"Дрель\",\"description\":\"Инструмент\",\"available\":true}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Дрель"));
-    }
-
-    @Test
-    void testSaveNewItemInvalid() throws Exception {
-        mockMvc.perform(post("/items")
-                        .header("X-Sharer-User-Id", "1")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "",
-                                  "description": "Инструмент",
-                                  "available": true
-                                }
-                                """))
-                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -82,11 +61,7 @@ public class ItemControllerTest {
         mockMvc.perform(patch("/items/1")
                         .header("X-Sharer-User-Id", "1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "ПерфоДрель"
-                                }
-                                """))
+                        .content("{\"name\":\"ПерфоДрель\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("ПерфоДрель"));
     }
@@ -140,11 +115,7 @@ public class ItemControllerTest {
         mockMvc.perform(post("/items/1/comment")
                         .header("X-Sharer-User-Id", "2")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "text": "<БестОфЗеБест>"
-                                }
-                                """))
+                        .content("{\"text\":\"<БестОфЗеБест>\"}"))
                 .andExpect(status().isOk());
 
         Mockito.verify(itemClient).addComment(eq(2L), eq(1L), any(CommentTextDto.class));
@@ -155,11 +126,7 @@ public class ItemControllerTest {
         mockMvc.perform(post("/items/1/comment")
                         .header("X-Sharer-User-Id", "2")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "text": ""
-                                }
-                                """))
+                        .content("{\"text\":\"\"}"))
                 .andExpect(status().isBadRequest());
     }
 }

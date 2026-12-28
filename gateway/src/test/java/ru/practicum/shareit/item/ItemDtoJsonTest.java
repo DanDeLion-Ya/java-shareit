@@ -16,13 +16,7 @@ public class ItemDtoJsonTest {
 
     @Test
     void testDeserialize() throws Exception {
-        String content = """
-                {
-                  "name": "Дрель",
-                  "description": "Инструмент",
-                  "available": true
-                }
-                """;
+        String content = "{\"name\":\"Дрель\",\"description\":\"Инструмент\",\"available\":true}";
 
         ItemDto itemDto = json.parseObject(content);
 
