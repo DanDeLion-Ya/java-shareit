@@ -1,5 +1,6 @@
 package ru.practicum.shareit.booking;
 
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +50,9 @@ public class BookingServiceTest {
     @Autowired
     private ItemService itemService;
 
+    @Autowired
+    private EntityManager entityManager;
+
     private User owner;
     private User booker;
     private Item item;
@@ -60,6 +64,9 @@ public class BookingServiceTest {
         itemRepository.deleteAll();
         itemRequestRepository.deleteAll();
         userRepository.deleteAll();
+
+        entityManager.flush();
+        entityManager.clear();
 
         owner = userRepository.save(User.builder()
                 .name("Яша")
