@@ -7,6 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import ru.practicum.shareit.booking.BookingRepository;
 import ru.practicum.shareit.comment.CommentRepository;
+import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.item.ItemRepository;
 import ru.practicum.shareit.item.ItemService;
 import ru.practicum.shareit.item.dto.ItemDto;
@@ -20,6 +21,7 @@ import ru.practicum.shareit.user.model.User;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -84,6 +86,16 @@ public class ItemRequestServiceTest {
     }
 
     @Test
+    void create_shouldThrowWhenUserNotFound() {
+        ItemRequestCreateDto itemRequestCreateDto = ItemRequestCreateDto.builder()
+                .description("Нужна СУПЕРДРЕЛЬ")
+                .build();
+
+        assertThatThrownBy(() -> itemRequestService.create(100500L, itemRequestCreateDto))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
     void getMyItemRequest_shouldReturnRequesterRequests() {
         ItemRequestCreateDto itemRequestCreateDto1 = ItemRequestCreateDto.builder()
                 .description("Нужна СУПЕРДРЕЛЬ")
@@ -99,6 +111,17 @@ public class ItemRequestServiceTest {
         List<ItemRequestDto> requests = itemRequestService.getMyItemRequest(requester.getId());
 
         assertThat(requests).hasSize(2);
+    }
+
+    @Test
+    void getMyItemRequest_shouldReturnEmptyWhenNoRequests() {
+        assertThat(itemRequestService.getMyItemRequest(requester.getId())).isEmpty();
+    }
+
+    @Test
+    void getMyItemRequest_shouldThrowWhenUserNotFound() {
+        assertThatThrownBy(() -> itemRequestService.getMyItemRequest(100500L))
+                .isInstanceOf(NotFoundException.class);
     }
 
     @Test
@@ -149,6 +172,20 @@ public class ItemRequestServiceTest {
     }
 
     @Test
+    void getAllItemRequest_shouldReturnEmptyWhenOnlyOwnRequests() {
+        itemRequestService.create(requester.getId(),
+                ItemRequestCreateDto.builder().description("Нужна СУПЕРДРЕЛЬ").build());
+
+        assertThat(itemRequestService.getAllItemRequest(requester.getId())).isEmpty();
+    }
+
+    @Test
+    void getAllItemRequest_shouldThrowWhenUserNotFound() {
+        assertThatThrownBy(() -> itemRequestService.getAllItemRequest(100500L))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
     void getById_shouldReturnRequestWithItems() {
         ItemRequestCreateDto itemRequestCreateDto1 = ItemRequestCreateDto.builder()
                 .description("Нужна СУПЕРДРЕЛЬ")
@@ -157,8 +194,8 @@ public class ItemRequestServiceTest {
         ItemRequestDto created = itemRequestService.create(requester.getId(), itemRequestCreateDto1);
 
         ItemDto itemDto = ItemDto.builder()
-                .name("Дрель")
-                .description("инструмент")
+                .name("СУПЕРДРЕЛЬ")
+                .description("Мощь")
                 .available(true)
                 .requestId(created.getId())
                 .build();
@@ -170,6 +207,31 @@ public class ItemRequestServiceTest {
         assertThat(found.getId()).isEqualTo(created.getId());
         assertThat(found.getDescription()).isEqualTo("Нужна СУПЕРДРЕЛЬ");
         assertThat(found.getItems()).hasSize(1);
-        assertThat(found.getItems().get(0).getName()).isEqualTo("Дрель");
+        assertThat(found.getItems().get(0).getName()).isEqualTo("СУПЕРДРЕЛЬ");
+    }
+
+    @Test
+    void getById_shouldReturnEmptyItems() {
+        ItemRequestDto created = itemRequestService.create(requester.getId(),
+                ItemRequestCreateDto.builder().description("Нужна СУПЕРДРЕЛЬ").build());
+
+        ItemRequestDto found = itemRequestService.getById(requester.getId(), created.getId());
+
+        assertThat(found.getItems()).isEmpty();
+    }
+
+    @Test
+    void getById_shouldThrowWhenRequestNotFound() {
+        assertThatThrownBy(() -> itemRequestService.getById(requester.getId(), 100500L))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void getById_shouldThrowWhenUserNotFound() {
+        ItemRequestDto created = itemRequestService.create(requester.getId(),
+                ItemRequestCreateDto.builder().description("Нужна СУПЕРДРЕЛЬ").build());
+
+        assertThatThrownBy(() -> itemRequestService.getById(100500L, created.getId()))
+                .isInstanceOf(NotFoundException.class);
     }
 }

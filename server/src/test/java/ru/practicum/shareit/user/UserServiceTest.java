@@ -7,6 +7,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import ru.practicum.shareit.booking.BookingRepository;
 import ru.practicum.shareit.comment.CommentRepository;
+import ru.practicum.shareit.exception.ConflictException;
+import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.item.ItemRepository;
 import ru.practicum.shareit.request.ItemRequestRepository;
 import ru.practicum.shareit.user.dto.UserUpdateDto;
@@ -15,6 +17,7 @@ import ru.practicum.shareit.user.model.User;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -65,6 +68,18 @@ public class UserServiceTest {
     }
 
     @Test
+    void savedUser_shouldThrowWhenEmailExists() {
+        userService.saveUser(user);
+
+        User user2 = User.builder()
+                .name("Ян")
+                .email("Yasha@mail.ru")
+                .build();
+
+        assertThatThrownBy(() -> userService.saveUser(user2)).isInstanceOf(ConflictException.class);
+    }
+
+    @Test
     void findById_shouldReturnSavedUser() {
         User saved = userService.saveUser(user);
         User found = userService.findById(saved.getId());
@@ -72,6 +87,14 @@ public class UserServiceTest {
         assertThat(found.getId()).isEqualTo(saved.getId());
         assertThat(found.getName()).isEqualTo("Яша");
         assertThat(found.getEmail()).isEqualTo("Yasha@mail.ru");
+    }
+
+    @Test
+    void findById_shouldThrowWhenUserNotFound() {
+        Long user2_id = 100500L;
+
+        assertThatThrownBy(() -> userService.findById(user2_id))
+                .isInstanceOf(NotFoundException.class);
     }
 
     @Test
@@ -98,7 +121,7 @@ public class UserServiceTest {
     }
 
     @Test
-    void updateUsers_shouldUpdateNameAndEmail() {
+    void updateUser_shouldUpdateNameAndEmail() {
         userService.saveUser(user);
 
         UserUpdateDto userDto = new UserUpdateDto("Невероятный Яшка", "incredibleyashk@mail.ru");
@@ -111,11 +134,60 @@ public class UserServiceTest {
     }
 
     @Test
+    void updateUser_shouldThrowWhenUserNotFound() {
+        UserUpdateDto userUpdateDto = new UserUpdateDto("Ибрагим", "ibragim@mail.ru");
+
+        assertThatThrownBy(() -> userService.updateUser(100500L, userUpdateDto))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void updateUser_shouldThrowWhenEmailAlreadyUsedByAnotherUser() {
+        User saved = userService.saveUser(user);
+
+        User otherUser = userService.saveUser(User.builder()
+                .name("Тимон")
+                .email("timon@mail.ru")
+                .build());
+
+        UserUpdateDto userUpdateDto = new UserUpdateDto("Артур", saved.getEmail());
+
+        assertThatThrownBy(() -> userService.updateUser(otherUser.getId(), userUpdateDto))
+                .isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void updateUser_shouldUpdateOnlyName() {
+        userService.saveUser(user);
+
+        User updated = userService.updateUser(user.getId(), new UserUpdateDto("Тутунхамон", null));
+
+        assertThat(updated.getName()).isEqualTo("Тутунхамон");
+        assertThat(updated.getEmail()).isEqualTo("Yasha@mail.ru");
+    }
+
+    @Test
+    void updateUser_shouldUpdateOnlyEmail() {
+        userService.saveUser(user);
+
+        User updated = userService.updateUser(user.getId(), new UserUpdateDto(null, "neo@mail.ru"));
+
+        assertThat(updated.getName()).isEqualTo("Яша");
+        assertThat(updated.getEmail()).isEqualTo("neo@mail.ru");
+    }
+
+    @Test
     void deleteUser_shouldDeleteExistingUser() {
         userService.saveUser(user);
 
         userService.deleteUser(user.getId());
 
         assertThat(userRepository.findById(user.getId())).isEmpty();
+    }
+
+    @Test
+    void deleteUser_shouldThrowWhenUserNotFound() {
+        assertThatThrownBy(() -> userService.deleteUser(999L))
+                .isInstanceOf(NotFoundException.class);
     }
 }

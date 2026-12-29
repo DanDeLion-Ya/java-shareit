@@ -11,6 +11,7 @@ import ru.practicum.shareit.booking.model.Booking;
 import ru.practicum.shareit.comment.dto.CommentDto;
 import ru.practicum.shareit.comment.CommentRepository;
 import ru.practicum.shareit.comment.dto.CommentTextDto;
+import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.item.dto.*;
 import ru.practicum.shareit.item.model.Item;
 import ru.practicum.shareit.request.ItemRequestRepository;
@@ -22,6 +23,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -83,6 +85,31 @@ public class ItemServiceTest {
     }
 
     @Test
+    void saveItem_shouldThrowWhenOwnerNotFound() {
+        ItemDto itemDto = ItemDto.builder()
+                .name("То — незнамо что")
+                .description("Какая-то вещь с неизвестными функциями")
+                .available(true)
+                .build();
+
+        assertThatThrownBy(() -> itemService.saveItem(100500L, itemDto))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void saveItem_shouldThrowWhenRequestNotFound() {
+        ItemDto dto = ItemDto.builder()
+                .name("То — незнамо что")
+                .description("Какая-то вещь с неизвестными функциями")
+                .available(true)
+                .requestId(100500L)
+                .build();
+
+        assertThatThrownBy(() -> itemService.saveItem(owner.getId(), dto))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
     void findById_shouldReturnSavedItem() {
         ItemDto itemDto = ItemDto.builder()
                 .name("То — незнамо что")
@@ -99,6 +126,33 @@ public class ItemServiceTest {
         assertThat(found.getDescription()).isEqualTo("Какая-то вещь с неизвестными функциями");
         assertThat(found.getAvailable()).isTrue();
         assertThat(found.getComments()).isEmpty();
+    }
+
+    @Test
+    void findById_shouldThrowWhenItemNotFound() {
+        assertThatThrownBy(() -> itemService.findById(100500L, owner.getId()))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void findById_shouldNotReturnBookingsForNonOwner() {
+        ItemDto itemDto = ItemDto.builder()
+                .name("То — незнамо что")
+                .description("Какая-то вещь с неизвестными функциями")
+                .available(true)
+                .build();
+
+        Item item = itemService.saveItem(owner.getId(), itemDto);
+
+        User otherUser = userRepository.save(User.builder()
+                .name("Другослав")
+                .email("otherslav@mail.ru")
+                .build());
+
+        ItemDto found = itemService.findById(item.getId(), otherUser.getId());
+
+        assertThat(found.getLastBooking()).isNull();
+        assertThat(found.getNextBooking()).isNull();
     }
 
     @Test
@@ -123,6 +177,34 @@ public class ItemServiceTest {
                 .isEqualTo("Древняя древность, сами предтечи не знали что это");
         assertThat(savedItemUpdate.isAvailable()).isTrue();
         assertThat(itemRepository.findById(saved.getId())).isPresent();
+    }
+
+    @Test
+    void updateItem_shouldThrowWhenNotOwner() {
+        ItemDto itemDto = ItemDto.builder()
+                .name("То — незнамо что")
+                .description("Какая-то вещь с неизвестными функциями")
+                .available(true)
+                .build();
+
+        ItemUpdateDto itemUpdateDto = new ItemUpdateDto("Нечто", null, null);
+
+        Item item = itemService.saveItem(owner.getId(), itemDto);
+
+        User other = userRepository.save(User.builder()
+                .name("Другослав")
+                .email("otherslav@mail.ru")
+                .build());
+
+        assertThatThrownBy(() -> itemService.updateItem(other.getId(), item.getId(), itemUpdateDto))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void updateItem_shouldThrowWhenItemNotFound() {
+        assertThatThrownBy(() -> itemService.updateItem(owner.getId(), 100500L,
+                new ItemUpdateDto("Нечто", null, null)))
+                .isInstanceOf(NotFoundException.class);
     }
 
     @Test
@@ -156,7 +238,17 @@ public class ItemServiceTest {
         assertThat(items.get(0).getDescription()).containsIgnoringCase("приставка");
     }
 
-    //List<ItemOwnerDto> findItemsByOwnerId(Long userId);
+    @Test
+    void searchItems_shouldReturnEmptyForBlankText() {
+        itemService.saveItem(owner.getId(), ItemDto.builder()
+                .name("Супердрель")
+                .description("Инструмент")
+                .available(true)
+                .build());
+
+        assertThat(itemService.searchItems("")).isEmpty();
+        assertThat(itemService.searchItems("   ")).isEmpty();
+    }
 
     @Test
     void findItemsByOwnerId_shouldReturnOwnerItems() {
@@ -196,7 +288,12 @@ public class ItemServiceTest {
         assertThat(items).hasSize(2);
         assertThat(names).containsExactlyInAnyOrder("Playstation10", "Супердрель");
     }
-//CommentDto addComment(Long userId, Long itemId, CommentTextDto text);
+
+    @Test
+    void findItemsByOwnerId_shouldThrowWhenUserNotFound() {
+        assertThatThrownBy(() -> itemService.findItemsByOwnerId(100500L))
+                .isInstanceOf(NotFoundException.class);
+    }
 
     @Test
     void addComment_shouldReturnSavedComment() {
