@@ -91,9 +91,7 @@ public class UserServiceTest {
 
     @Test
     void findById_shouldThrowWhenUserNotFound() {
-        Long user2_id = 100500L;
-
-        assertThatThrownBy(() -> userService.findById(user2_id))
+        assertThatThrownBy(() -> userService.findById(100500L))
                 .isInstanceOf(NotFoundException.class);
     }
 
